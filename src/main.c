@@ -100,7 +100,7 @@ void AlarmState(void)
     if (AlarmOnOff) {
         // 判断闹钟开关是否开启（1为开启）
         // 判断当前时间（时、分）是否与设定的闹钟时间完全匹配
-        if (RealHour == AlarmHour && TimeMinute == AlarmMinute) {
+        if (RealHour == AlarmHour && TimeMinute == AlarmMinute && (TimeSec >= 1 && TimeSec <= 3) ) {
             AlarmTriggered = 1; // 将闹钟触发标志置为1，表示闹钟正在响
             buzzer(1); // 调用蜂鸣器函数并传入1，开启蜂鸣器报警
         }
@@ -637,9 +637,10 @@ void Timer0_Rountine(void) __interrupt(1)
     if (TimeCount % 5 == 0) // 每隔5个定时周期（约50ms）执行一次
     {
         // keyScanReady = 1;     // （被注释掉的代码）原本用于标记可以进行按键扫描
+        // TelTime(TimeHour_flag, RealHour, TimeMinute, TimeSec); //整点报时
     }
 
-    if (TimeCount >= 1000) { //1=1ms
+    if (TimeCount >= 100) { //1=1ms
         TimeSec++; // 系统的秒数变量加1
         TimeCount = 0; // 计数变量清零，开始下一秒的重新计数
     }
