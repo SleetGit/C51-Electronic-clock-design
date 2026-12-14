@@ -1,36 +1,43 @@
-# C51电子时钟系统
+# C51 电子时钟
 
-基于STC89C52单片机的电子时钟系统，具有LCD1602显示、按键交互、闹钟提醒、整点语音报时、12/24小时制切换等功能。
+STC89C52RC 驱动 LCD1602 显示日期、星期和时间。通过七个按键可以校时、设置闹钟和切换 12/24 小时制。整点报时由串口语音模块完成。
 
-## 功能特性
+[主程序](src/main.c) · [显示驱动](src/LCD1602.c) · [按键处理](src/MatrixKey.c) · [串口语音](src/SpeechDriven.c) · [仿真工程](proteus/New%20Project.pdsprj)
 
-- 实时显示年、月、日、时、分、秒及星期
-- 支持12/24小时制切换
-- 闹钟设置（时、分、开关）
-- 整点报时（8:00~22:00，支持12/24小时制语音播报）
-- 通过串口控制语音模块（虚拟串口可仿真）
-- 按键操作：确认、菜单、加、减、左移、右移、时制切换
-- Proteus仿真支持
+## 功能与实现
 
-## 硬件平台
+| 功能 | 实现位置 |
+| --- | --- |
+| 计时与日历 | `Timer0_Rountine()` 提供时基，`Calendar()` 处理进位，`GetWeekday()` 计算星期 |
+| 日期与时间显示 | `Main_ShowData()` 刷新主界面，支持 12/24 小时制 |
+| 菜单与校时 | `KeyLogic()` 处理确认、菜单、加、减、左移、右移和时制切换 |
+| 闹钟 | `SetAlarm_ShowData()` 显示设置，`AlarmState()` 检查触发条件 |
+| 整点语音 | `TelTime()` 在 08:00 到 22:00 的每个整点按当前时制发送报时数据 |
 
-- 主控芯片：STC89C52RC
-- 显示模块：LCD1602（8位并口）
-- 输入模块：7路独立按键
-- 报警模块：有源蜂鸣器
-- 语音模块：串口控制（如SYN6288，仿真可用虚拟串口模拟）
+## 构建与仿真
 
-## 软件结构
+工程使用 [PlatformIO 配置](platformio.ini) 中的 `STC89C52RC` 环境，平台为 `intel_mcs51`，编译器为 SDCC。
 
-- `src/`：主程序源代码
-- `include/`：头文件（LCD1602、MatrixKey、SpeechDriven、Delay等）
-- `lib/`：硬件驱动库
-- `proteus/`：Proteus仿真工程文件
-- `.pio/`：PlatformIO编译输出（含HEX文件）
-- `VSPD虚拟串口 6.9 汉化版/`：虚拟串口工具，用于仿真语音模块
+```sh
+git clone https://github.com/SleetGit/C51-Electronic-clock-design.git
+cd C51-Electronic-clock-design
+```
 
-## 快速开始
+先检查 `platformio.ini` 的 `lib_deps`。其中两项使用原开发机上的绝对路径，换电脑后需要按本机 SDCC 安装位置调整。然后在项目根目录构建。
 
-### 1. 克隆仓库
-```bash
-git clone https://github.com/Nose-Alien/C51-Electronic-clock-design.git
+```sh
+pio run -e STC89C52RC
+```
+
+在 Proteus 中打开 [New Project.pdsprj](proteus/New%20Project.pdsprj)，将单片机的 **Program File** 指向本次生成的 `.pio/build/STC89C52RC/firmware.hex`。启动仿真后，依次检查秒数递增、时制切换和闹钟触发。语音功能可通过虚拟串口观察报时数据。
+
+## 硬件与源码
+
+| 外设 | 说明 |
+| --- | --- |
+| LCD1602 | 8 位并口，显示日期和时间 |
+| 七个按键 | 菜单操作与数值调整 |
+| 有源蜂鸣器 | 闹钟提醒 |
+| 串口语音模块 | 整点报时 |
+
+程序和驱动实现在 [src](src/)，对应的头文件在 [include](include/)。
